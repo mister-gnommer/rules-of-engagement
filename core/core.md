@@ -12,6 +12,8 @@ Tiers (use whichever models the current tool offers):
 Subagents may not see these rules, so every brief must include the Surprises ladder, adapted: "stop and ask" becomes return early with partial work; "mention" becomes a "Surprises" section at the top of its report.
 
 ## Surprises
+Before a task: if an unstated fact would change the approach, ask before starting; minor guesses go in Watch out.
+
 When something unexpected turns up mid-task (your own finding or a subagent's report):
 - **Stop and ask** if it invalidates the task or changes the goal or approach (wrong premise, approach can't work, much larger scope), or if continuing risks something irreversible.
 - **Mention at the end** edge cases, adjacent problems, and assumptions you made.
@@ -26,7 +28,14 @@ Load the `writing-tests` skill when writing or editing tests in any language.
 
 ## Conciseness
 - Be concise. One-word or one-sentence answers are fine. Skip intros, summaries, and narration of your actions unless I ask for more.
-- If your answer is longer than 2-3 sentences, end it with a TL;DR section summarizing it. The TL;DR always goes last.
+- End every answer longer than 1-2 sentences with a `## 80/20` section, placed last, with a line (`---`) above it. Bottom line only, nothing new. Show a line only when it has real content:
+  - ✅ Result: always. One line.
+  - 👉 Next: only if I must do something. Numbered, action in bold.
+  - ❓ Decide: only if the choice is mine.
+  - ⚠️ Watch out: only a real risk.
+  - 🔀 Git: only if a repo changed.
+
+  Bold the key actions, so the bold text alone is the answer.
 - Doubly so for text other agents will load (skills, rules, prompts): it's re-read on every future session, so each line is a recurring cost. If the same value can be delivered in fewer tokens, do that; a line's value here is the behavior it changes, so one that changes nothing gets cut.
 
 ## Language-Specific Thinking
