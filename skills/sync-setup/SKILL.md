@@ -1,6 +1,6 @@
 ---
 name: sync-setup
-ver: 7
+ver: 8
 description: Syncs this machine's core rules wiring with the rules-of-engagement repo, updates all installed skills, and optionally installs the user's listed third-party skills and MCP servers and applies the secrets hardening. Use only when the user invokes /sync-setup.
 disable-model-invocation: true
 ---
@@ -16,7 +16,7 @@ Only change things the steps below cover. Before replacing or overwriting any fi
 Find the local clone (`$REPO` below), stopping at the first hit:
 
 1. The current directory, if its `origin` remote is `mister-gnommer/rules-of-engagement`.
-2. The target of an existing core symlink (`~/.claude/CLAUDE.md`, `~/.config/opencode/AGENTS.md`, `~/.codex/AGENTS.md`), up two levels.
+2. The target of an existing core symlink (`~/.claude/CLAUDE.md`, `~/.config/opencode/AGENTS.md`, `~/.codex/AGENTS.md`, `~/.gemini/GEMINI.md`), up two levels.
 3. The path in the `@` import of `~/.claude/CLAUDE.md`, up two levels.
 
 If none of these works, ask the user where the clone is. Don't search the disk or clone it on your own.
@@ -29,7 +29,7 @@ If none of these works, ask the user where the clone is. Don't search the disk o
 
 ## 2. Core rules and helper wiring
 
-Check only tools that are installed (`command -v claude|opencode|codex`, or the config dir exists). Expected state:
+Check only tools that are installed (`command -v claude|opencode|codex|agy`, or the config dir exists). Expected state:
 
 | tool        | path                           | should be                                                                     |
 | ----------- | ------------------------------ | ----------------------------------------------------------------------------- |
@@ -37,6 +37,7 @@ Check only tools that are installed (`command -v claude|opencode|codex`, or the 
 | OpenCode    | `~/.config/opencode/AGENTS.md` | symlink → `$REPO/core/core.md`                                                |
 | Codex       | `~/.codex/AGENTS.md`           | symlink → `$REPO/core/core.md`                                                |
 | Codex       | `~/.codex/config.toml`         | `developer_instructions` = content of `$REPO/core/codex.md` (always a copy)   |
+| Antigravity CLI | `~/.gemini/GEMINI.md`      | symlink → `$REPO/core/core.md`                                                |
 | all         | `~/.local/bin/mcp-headers`     | symlink → `$REPO/bin/mcp-headers` (only if `lists/mcps.md` has a `keyring`)   |
 
 For each path:

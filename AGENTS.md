@@ -54,6 +54,7 @@ Wiring (native mechanisms, no build step):
 | Claude Code | `~/.claude/CLAUDE.md` → symlink to `core/claude.md`, which `@`-imports `core/core.md` |
 | OpenCode    | `~/.config/opencode/AGENTS.md` → symlink to `core/core.md`                            |
 | Codex       | `~/.codex/AGENTS.md` → symlink to `core/core.md`; `core/codex.md` content goes to `developer_instructions` in `~/.codex/config.toml` |
+| Antigravity CLI | `~/.gemini/GEMINI.md` → symlink to `core/core.md`; skills are read from `~/.agents/skills` as-is |
 
 Because of the symlinks, edits in `core/` apply immediately (Claude Code on
 the next session or `/compact`, OpenCode on the next request). Moving the
