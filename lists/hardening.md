@@ -24,6 +24,8 @@ Reads denied, for file tools and shell commands alike. A trailing `/` marks a di
 
 Only `~/.aws/credentials` (long-lived keys) is listed for AWS, so SSO keeps working.
 
+Every path must exist, even when unused: directories empty (mode 700, with a `DO-NOT-REMOVE.md`), files empty (mode 600). Sandboxes put an empty read-only placeholder at a missing path, sometimes on the real disk, and a file where a directory belongs (e.g. `~/.aws`) breaks every later sandboxed run.
+
 ## Project env files
 
 Reads denied in any directory. Names are listed one by one so `.env.example` stays readable; don't shorten them to `.env.*`.

@@ -1,6 +1,6 @@
 ---
 name: sync-setup
-ver: 6
+ver: 7
 description: Syncs this machine's core rules wiring with the rules-of-engagement repo, updates all installed skills, and optionally installs the user's listed third-party skills and MCP servers and applies the secrets hardening. Use only when the user invokes /sync-setup.
 disable-model-invocation: true
 ---
@@ -115,6 +115,8 @@ On macOS use `security find-generic-password -s <keyring> -w`. Tell the user it 
 
 Skip this step silently if `$REPO/lists/hardening.md` doesn't exist. Check only installed tools. Compare each tool's config with the file's lists and note what's missing for the report. Change nothing in this step, and never read a listed path to test a rule: test with dummy files.
 
+Credential paths must exist on disk, whatever the tool: at a missing path the sandbox puts an empty read-only placeholder, sometimes on the real disk, and a placeholder file where a directory belongs makes later sandboxed runs fail (`Can't mkdir parents … Not a directory`). Note for the report each missing path, each empty read-only file at a directory entry or at a listed file's parent dir (a leaked placeholder), and each empty directory at a listed path (an agent may delete it as unused). Fix, outside the sandbox: delete leaked placeholders, create directories (listed ones and parents of listed files) with mode 700 and a copy of this skill's `DO-NOT-REMOVE.md`, create missing files empty with mode 600.
+
 Expected config, one entry per list item (`<path>` = credential path without its trailing `/`, `<name>` = env file, `<var>` = token env var, `<host>` = allowed host, `<cmd>` = command run outside the sandbox):
 
 - **Claude Code** (`~/.claude/settings.json`):
@@ -127,6 +129,7 @@ Expected config, one entry per list item (`<path>` = credential path without its
   - `env`: `GIT_ASKPASS: ""`, `GIT_TERMINAL_PROMPT: "0"`.
 - **Codex** (`~/.codex/config.toml`):
   - Top-level `default_permissions = "locked"`, above every table. If `sandbox_mode` is set, ask: the two can't be combined.
+  - Top-level `approval_policy = "on-request"` and `approvals_reviewer = "auto_review"`, also above every table: a reviewer model, not the user, decides on escalations.
   - `[permissions.locked]`: `extends = ":workspace"`.
   - `[permissions.locked.filesystem]`: `"<path>" = "none"`.
   - `[permissions.locked.filesystem.":workspace_roots"]`: `"**/<name>" = "none"`.
@@ -151,7 +154,7 @@ Keep it short. Include:
   - whether to install the missing ones: one `skills add <source> -g -y -s <names...> -a <agents...>` per source, agents as above. Default: skip, since not every machine needs every skill.
   - whether to add the unlisted ones to `$REPO/lists/skills.md`. If yes, add the rows (keep the table sorted) and leave the change uncommitted; mention it needs a commit and push.
 - MCP differences from step 5, plain-text tokens first. Once everything else is done, ask per server whether to install or fix it, wired as step 5 says, and whether to add unlisted ones to `$REPO/lists/mcps.md` (same rules as the skills list). Default: skip.
-- hardening gaps from step 6, per tool. Once everything else is done, ask per tool whether to apply them. Add what's missing and keep what's already there. Default: skip.
+- hardening gaps from step 6, per tool, plus missing credential paths. Once everything else is done, ask per tool whether to apply them, and whether to fix the paths. Add what's missing and keep what's already there. Default: skip.
 - reload notes:
   - Claude Code picks up rules on a new session or `/compact`, and skills on a new session.
   - OpenCode picks up rules on the next request, and skills on restart.
