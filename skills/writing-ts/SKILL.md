@@ -1,6 +1,6 @@
 ---
 name: writing-ts
-ver: 2
+ver: 3
 description: TypeScript code style rules. Use whenever creating or editing TypeScript code (.ts, .tsx, .mts, .cts files).
 ---
 
@@ -11,8 +11,10 @@ Prefer language/runtime built-ins over hand-rolled equivalents (e.g. `for await`
 
 Write for the project's configured runtime and lib target. Don't hand-roll workarounds for features the target lacks — say so instead.
 
-## Braces
+## Conditionals
 Always use braces `{}` for `if` statements, even single-line ones. Never write braceless `if`.
+
+Split nested ternaries and conditions that mix `&&`, `||`, `??`, or `?:` into named checks or guard clauses. Preserve short-circuit behavior.
 
 ## Object.assign
 Avoid `Object.assign()`. If it truly cannot be avoided, add a comment explaining why it is safe.
