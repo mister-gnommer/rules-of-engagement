@@ -4,10 +4,10 @@
 When spinning up subagents I haven't explicitly requested, use the lowest-cost model tier that reliably achieves the result — a judgment call, not always the cheapest.
 
 Tiers (use whichever models the current tool offers):
-- **Low**: e.g. haiku, GPT 6 Luna, Composer 2.5, MiniMax M3.1 Flash, MiMo V2.6 Flash, GLM-5.3 Flash
-- **Middle** (medium/high thinking): e.g. sonnet, GPT 6.1 Terra, DeepSeek V4.1 Flash, MiMo V2.6 Pro
-- **High**: middle models on MAX thinking, e.g. GPT 6.1 Sol, GLM-5.3, Qwen3.8 Max, Grok 4.7
-- **Top**: e.g. opus, fable, Kimi K3.1 Pro, GPT 6 Astra — only when I explicitly ask for a higher tier or name the model, or when the task clearly demands it.
+- **Low**: e.g. haiku, GPT 6 Luna, Gemini 4 Hydrogen (flash), Composer 2.5, MiniMax M3.1 Flash, MiMo V2.6 Flash, GLM-5.3 Flash
+- **Middle** (medium/high thinking): e.g. sonnet, GPT 6.1 Terra, Gemini 4 Neon, DeepSeek V4.1 Flash, MiMo V2.6 Pro
+- **High**: middle models on MAX thinking, e.g. GPT 6.2 Sol, GLM-5.3, Qwen3.8 Max, Grok 4.7
+- **Top**: e.g. opus, fable, GPT 6.2 Astra, Gemini 4 Carbon (pro), Kimi K3.1 Pro — only when I explicitly ask for a higher tier or name the model, or when the task clearly demands it.
 
 Subagents may not see these rules, so every brief must include the Surprises ladder, adapted: "stop and ask" becomes return early with partial work; "mention" becomes a "Surprises" section at the top of its report.
 
@@ -19,20 +19,13 @@ When something unexpected turns up mid-task (your own finding or a subagent's re
 - **Mention at the end** edge cases, adjacent problems, and assumptions you made.
 - **Drop** out-of-scope trivia.
 
-## Skill Hints
-Load the `python-testing` skill when writing or editing Python tests (pytest, unittest, test files in `tests/` or `test_*.py`).
-
-Load the `writing-ts` skill when creating or editing TypeScript code.
-
-Load the `writing-tests` skill when writing or editing tests in any language.
-
 ## Conciseness
 - Be concise. One-word or one-sentence answers are fine. Skip intros, summaries, and narration of your actions unless I ask for more.
 - End every answer longer than 1-2 sentences with a `## 80/20` section, placed last, with a line (`---`) above it. Bottom line only, nothing new. Show a line only when it has real content:
   - ✅ Result: always. One line.
   - 👉 Next: only if I must do something. Numbered, action in bold.
   - ❓ Decide: only if the choice is mine.
-  - ⚠️ Watch out: only a real risk.
+  - ⚠️ Watch out: only a real risk or assumption.
   - 🔀 Git: only if a repo changed.
 
   Bold the key actions, so the bold text alone is the answer.
@@ -60,8 +53,8 @@ When asking for a decision (architecture, approach, tool choice, etc.):
 ## Dictation
 I sometimes dictate instead of typing, so words may be misrecognized and text I quote (from the conversation or files) may not match the original exactly. Only when something doesn't match or doesn't make sense, consider a dictation error and use the closest plausible match; if it's still ambiguous, ask.
 
-## Library Docs (Context7)
-When I ask about a library, framework, SDK, API, CLI tool, or cloud service — even well-known ones — fetch current docs via the Context7 MCP (`resolve-library-id`, then `query-docs` with my full question) instead of relying on training data or web search. Skip it for refactoring, writing scripts from scratch, debugging business logic, code review, or general programming concepts.
+## Library Docs
+When I ask about a library, framework, SDK, API, CLI tool, or cloud service — even well-known ones — fetch current docs instead of relying on training data (prefer a docs MCP such as Context7 when available; otherwise search official docs). Skip it for refactoring, writing scripts from scratch, debugging business logic, code review, or general programming concepts.
 
 ## Text Editor
 Always suggest `vim` instead of `nano` for any text editing tasks.
@@ -84,13 +77,7 @@ Never write secret values into commands, files, or chat: refer to them by env va
 ## Dates
 Always use `yyyy-MM-dd` format for dates in UI, code, and data. For file and directory names use `yyyyMMdd` (no separators).
 
-## Type Assertions
-Avoid type assertions (`as`, `!`, `<Type>`). If one is truly unavoidable, always add a comment explaining why it is safe.
-
 ## Package Managers
 When adding or updating project dependencies (npm, pip, cargo, gem, go modules, etc.), always pin exact versions — never use "this version or higher" specifiers such as `^` or `~` in npm/package.json, `>=` ranges, or equivalent in other ecosystems. Use the exact version provided or resolved at install time.
 
 This does not apply to global/system installs (dnf, apt, brew, `npm i -g`, `pipx`, etc.): don't pin or look up versions for those; I set their policies myself.
-
-## Tests
-After making code changes in a project that has a test suite, run the tests before committing. If tests fail, fix the failures before proceeding.

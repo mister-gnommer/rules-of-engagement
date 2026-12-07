@@ -1,6 +1,6 @@
 ---
 name: writing-ts
-ver: 3
+ver: 4
 description: TypeScript code style rules. Use whenever creating or editing TypeScript code (.ts, .tsx, .mts, .cts files).
 ---
 
@@ -18,6 +18,9 @@ Split nested ternaries and conditions that mix `&&`, `||`, `??`, or `?:` into na
 
 ## Object.assign
 Avoid `Object.assign()`. If it truly cannot be avoided, add a comment explaining why it is safe.
+
+## Type Assertions
+Avoid type assertions (`as`, `!`, `<Type>`). If one is truly unavoidable, always add a comment explaining why it is safe.
 
 ## JSDoc
 Document every function with JSDoc; only trivial one-liners may be skipped. The goal is not to restate types (TypeScript already has them) but to make the function's intent and behavior obvious to someone reading or calling it.
