@@ -1,6 +1,6 @@
 ---
 name: sync-setup
-ver: 8
+ver: 9
 description: Syncs this machine's core rules wiring with the rules-of-engagement repo, updates all installed skills, and optionally installs the user's listed third-party skills and MCP servers and applies the secrets hardening. Use only when the user invokes /sync-setup.
 disable-model-invocation: true
 ---
@@ -37,15 +37,16 @@ Check only tools that are installed (`command -v claude|opencode|codex|agy`, or 
 | OpenCode    | `~/.config/opencode/AGENTS.md` | symlink → `$REPO/core/core.md`                                                |
 | Codex       | `~/.codex/AGENTS.md`           | symlink → `$REPO/core/core.md`                                                |
 | Codex       | `~/.codex/config.toml`         | `developer_instructions` = content of `$REPO/core/codex.md` (always a copy)   |
-| Antigravity CLI | `~/.gemini/GEMINI.md`      | symlink → `$REPO/core/core.md`                                                |
+| Antigravity | `~/.gemini/GEMINI.md`          | symlink → `$REPO/core/core.md`                                                |
+| Antigravity | `~/.gemini/config/skills`      | symlink → `~/.agents/skills`                                                  |
 | all         | `~/.local/bin/mcp-headers`     | symlink → `$REPO/bin/mcp-headers` (only if `lists/mcps.md` has a `keyring`)   |
 
 For each path:
 
 - **Correct symlink** → nothing to do.
 - **Symlink pointing elsewhere, or broken** → report where it points and ask what to do. It may be intentional.
-- **Regular file (copy setup)** → diff it against the repo file. Ask whether to switch to a symlink (recommended) or refresh the copy. Some machines may need copies on purpose, e.g. synced or locked-down dirs.
-- **Missing** → suggest creating the symlink. Create it only after the user approves.
+- **Regular file (copy setup)** → diff it against the repo file. Ask whether to switch to a symlink (recommended) or refresh the copy. Some machines may need copies on purpose, e.g. synced or locked-down dirs. If a skills path is a real directory, report its entries and ask before replacing it.
+- **Missing** → suggest creating the symlink (and parent dirs if needed). Create it only after the user approves.
 
 Extra checks:
 
@@ -160,4 +161,5 @@ Keep it short. Include:
   - Claude Code picks up rules on a new session or `/compact`, and skills on a new session.
   - OpenCode picks up rules on the next request, and skills on restart.
   - Codex picks up both on a new session.
+  - Antigravity picks up both on a new session (T3 Code may need a restart to bridge into its isolated profile).
   - MCP changes need a new session (OpenCode: restart).
