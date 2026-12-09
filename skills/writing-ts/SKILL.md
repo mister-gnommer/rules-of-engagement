@@ -1,6 +1,6 @@
 ---
 name: writing-ts
-ver: 4
+ver: 5
 description: TypeScript code style rules. Use whenever creating or editing TypeScript code (.ts, .tsx, .mts, .cts files).
 ---
 
@@ -21,6 +21,9 @@ Avoid `Object.assign()`. If it truly cannot be avoided, add a comment explaining
 
 ## Type Assertions
 Avoid type assertions (`as`, `!`, `<Type>`). If one is truly unavoidable, always add a comment explaining why it is safe.
+
+## Return Types
+Always declare explicit return types on function and method signatures (e.g. `fn(): Promise<boolean>`). Inline callbacks (e.g. `.map(x => x.id)`) may omit them.
 
 ## JSDoc
 Document every function with JSDoc; only trivial one-liners may be skipped. The goal is not to restate types (TypeScript already has them) but to make the function's intent and behavior obvious to someone reading or calling it.
