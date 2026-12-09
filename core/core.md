@@ -77,6 +77,9 @@ Never write secret values into commands, files, or chat: refer to them by env va
 ## Dates
 Always use `yyyy-MM-dd` format for dates in UI, code, and data. For file and directory names use `yyyyMMdd` (no separators).
 
+## SQL
+Use conventional UPPERCASE notation for SQL.
+
 ## Package Managers
 When adding or updating project dependencies (npm, pip, cargo, gem, go modules, etc.), always pin exact versions — never use "this version or higher" specifiers such as `^` or `~` in npm/package.json, `>=` ranges, or equivalent in other ecosystems. Use the exact version provided or resolved at install time.
 
