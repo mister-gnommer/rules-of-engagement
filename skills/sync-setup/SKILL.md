@@ -1,6 +1,6 @@
 ---
 name: sync-setup
-ver: 9
+ver: 10
 description: Syncs this machine's core rules wiring with the rules-of-engagement repo, updates all installed skills, and optionally installs the user's listed third-party skills and MCP servers and applies the secrets hardening. Use only when the user invokes /sync-setup.
 disable-model-invocation: true
 ---
@@ -87,6 +87,8 @@ Note for the report, per tool:
 - configured but not on the list,
 - configured differently: another URL, or auth not wired as below,
 - a token in plain text in any config, listed or not. Suggest moving it to the keyring and rotating it.
+
+Rows under `## Optional` are per-machine: never note them as missing or unlisted, only their names that aren't configured, on one line. When the user names one (e.g. `/sync-setup freecad`), show its `needs`, then wire it as below.
 
 Install nothing in this step. Expected wiring, used when the report step installs or fixes a server (`<helper>` = absolute path of `~/.local/bin/mcp-headers`):
 
