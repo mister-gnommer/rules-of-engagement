@@ -1,19 +1,38 @@
 #!/usr/bin/env python3
-"""Pre-edit hook for Claude Code, Codex and Antigravity.
+"""Pre-tool hook for Claude Code, Codex and Antigravity.
 
-Blocks file edits outside openspec/ while a repo has an OpenSpec change whose
+Blocks writes outside openspec/ while a repo has an OpenSpec change whose
 planning artifacts aren't committed yet, i.e. before the human review step.
+Covers both file-edit tools and shell commands; shell commands are limited to
+a read-only allowlist plus writes into openspec/ until the gate opens.
 Set OPENSPEC_GATE=off in the harness's environment to bypass it.
 """
 import json
 import os
 import re
+import shlex
 import subprocess
 import sys
 
 PATH_KEYS = {"file_path", "notebook_path", "path", "Path"}
+SHELL_TOOLS = {"Bash", "run_command"}
 # Codex sends apply_patch edits as one patch text; file paths sit in its headers.
 PATCH_HEADER = re.compile(r"^\*\*\* (?:(?:Add|Update|Delete) File|Move to): (.+)$", re.M)
+
+READ_ONLY = {
+    "awk", "basename", "cat", "cd", "cut", "date", "diff", "dirname", "du", "echo",
+    "false", "fd", "file", "grep", "head", "jq", "ls", "nl", "openspec", "printf", "pwd",
+    "readlink", "realpath", "rg", "sort", "stat", "tail", "test", "tr", "tree", "true", "type",
+    "uniq", "wc", "which", "[",
+}
+GIT_READ_ONLY = {
+    "blame", "branch", "diff", "fetch", "grep", "log", "ls-files", "ls-tree",
+    "remote", "rev-parse", "show", "status", "switch",
+}
+# Allowed only when every path argument points into openspec/.
+PATH_WRITERS = {"cp", "mkdir", "mv", "rm", "tee", "touch"}
+FIND_WRITES = {"-delete", "-exec", "-execdir", "-fprint", "-fprintf", "-ok", "-okdir"}
+HEREDOC = re.compile(r"<<-?\s*(['\"]?)(\w+)\1")
 
 
 def edited_paths(tool_input, cwd):
@@ -69,26 +88,154 @@ def unreviewed_changes(repo):
     return [n for n in names if not git(repo, "ls-tree", "-r", "--name-only", "HEAD", "--", f"openspec/changes/{n}").stdout.strip()]
 
 
-def block_reason(paths):
+def in_openspec(path, repo):
+    rel = os.path.relpath(os.path.realpath(path), os.path.realpath(repo))
+    return rel.split(os.sep)[0] == "openspec"
+
+
+def gate_message(names, detail):
+    return (
+        f"openspec-gate: OpenSpec change '{', '.join(names)}' has planning artifacts that aren't committed, "
+        f"so human review hasn't happened yet. Blocked: {detail}. Until review, only read-only commands "
+        "and writes into openspec/ are allowed. Present the proposal and end your turn; don't commit "
+        "the artifacts unless the user asks. If this block is wrong, tell the user: they can relaunch "
+        "the agent with OPENSPEC_GATE=off."
+    )
+
+
+def edit_block_reason(paths):
     """Explains why editing paths is blocked, or returns None to allow it."""
     checked = {}
     for path in paths:
         repo = repo_root(path)
-        if repo is None:
-            continue
-        rel = os.path.relpath(os.path.realpath(path), os.path.realpath(repo))
-        if rel.split(os.sep)[0] == "openspec":
+        if repo is None or in_openspec(path, repo):
             continue
         if repo not in checked:
             checked[repo] = unreviewed_changes(repo)
         if checked[repo]:
-            names = ", ".join(checked[repo])
-            return (
-                f"openspec-gate: OpenSpec change '{names}' has planning artifacts that aren't committed, "
-                "so human review hasn't happened yet. Edits outside openspec/ are blocked until then. "
-                "Present the proposal and end your turn; don't commit the artifacts unless the user asks. "
-                "If this block is wrong, tell the user: they can relaunch the agent with OPENSPEC_GATE=off."
-            )
+            return gate_message(checked[repo], f"editing {path}")
+    return None
+
+
+def segment_write(words, cwd, repo):
+    """Returns why one simple command may write outside openspec/, or None if it's read-only."""
+    while words and re.match(r"^[A-Za-z_][A-Za-z0-9_]*=", words[0]):
+        words = words[1:]
+    if not words:
+        return None
+    cmd, args = os.path.basename(words[0]), words[1:]
+    operands = [a for a in args if not a.startswith("-")]
+    if cmd == "git":
+        sub = operands[0] if operands else ""
+        if sub in GIT_READ_ONLY or sub == "commit":
+            return None
+        if sub == "add" and len(operands) > 1 and all(in_openspec(os.path.join(cwd, p), repo) for p in operands[1:]):
+            return None
+        return f"`git {sub}`"
+    if cmd == "command" and args[:1] in (["-v"], ["-V"]):
+        return None
+    if cmd == "sed":
+        return "`sed -i`" if any(a.startswith("-i") or a.startswith("--in-place") for a in args) else None
+    if cmd == "find":
+        return "`find` with an action that writes" if FIND_WRITES & set(args) else None
+    if cmd in PATH_WRITERS:
+        if operands and all(in_openspec(os.path.join(cwd, p), repo) for p in operands):
+            return None
+        return f"`{cmd}` outside openspec/"
+    if cmd in READ_ONLY:
+        return None
+    return f"`{cmd}`, which isn't on the read-only allowlist"
+
+
+def strip_heredocs(command):
+    """Drops heredoc bodies, which are data rather than commands."""
+    lines, out, ends = command.split("\n"), [], []
+    for line in lines:
+        if ends:
+            if line.strip() == ends[0]:
+                ends.pop(0)
+            continue
+        out.append(line)
+        ends.extend(m.group(2) for m in HEREDOC.finditer(line))
+    return "\n".join(out)
+
+
+def split_commands(command):
+    """Splits a shell line into simple commands at unquoted `;`, `|`, `&` and newlines."""
+    segments, buf, quote, i = [], [], None, 0
+    while i < len(command):
+        c = command[i]
+        if c == "\\" and quote != "'" and i + 1 < len(command):
+            buf.append(command[i:i + 2])
+            i += 2
+            continue
+        if quote:
+            quote = None if c == quote else quote
+        elif c in "'\"":
+            quote = c
+        # `&` next to `>` belongs to a redirect (2>&1, &>file), not a separator.
+        elif c in ";|\n" or (c == "&" and ">" not in command[max(i - 1, 0):i + 2]):
+            segments.append("".join(buf))
+            buf = []
+            i += 1
+            continue
+        buf.append(c)
+        i += 1
+    segments.append("".join(buf))
+    return [seg for seg in segments if seg.strip()]
+
+
+def parse_segment(segment):
+    """Returns a simple command's words and the files its output is redirected to."""
+    lexer = shlex.shlex(segment, posix=True, punctuation_chars=True)
+    lexer.whitespace_split = True
+    tokens = list(lexer)
+    words, targets, i = [], [], 0
+    while i < len(tokens):
+        t = tokens[i]
+        nxt = tokens[i + 1] if i + 1 < len(tokens) else ""
+        if t in ("(", ")"):
+            i += 1
+        elif set(t) <= set("<>&") and ">" in t:
+            if words and words[-1].isdigit():
+                words.pop()
+            if not nxt.isdigit():
+                targets.append(nxt)
+            i += 2
+        elif set(t) <= set("<"):
+            i += 2
+        else:
+            words.append(t)
+            i += 1
+    return words, targets
+
+
+def shell_block_reason(command, cwd):
+    """Explains why a shell command is blocked, or returns None to allow it."""
+    repo = repo_root(cwd)
+    if repo is None:
+        return None
+    names = unreviewed_changes(repo)
+    if not names:
+        return None
+    command = strip_heredocs(command)
+    if "`" in command or "$(" in command:
+        return gate_message(names, "command substitution")
+    here = cwd
+    for segment in split_commands(command):
+        try:
+            words, targets = parse_segment(segment)
+        except ValueError:
+            return gate_message(names, "a command it couldn't parse")
+        for target in targets:
+            if target != "/dev/null" and not in_openspec(os.path.join(here, os.path.expanduser(target)), repo):
+                return gate_message(names, f"redirecting output to {target}")
+        if words and words[0] == "cd":
+            here = os.path.join(here, os.path.expanduser(words[1])) if len(words) > 1 else os.path.expanduser("~")
+            continue
+        problem = segment_write(words, here, repo)
+        if problem:
+            return gate_message(names, problem)
     return None
 
 
@@ -96,13 +243,25 @@ def main():
     if os.environ.get("OPENSPEC_GATE") == "off":
         return 0
     raw = sys.stdin.read()
+    if os.environ.get("OPENSPEC_GATE_LOG"):
+        with open(os.environ["OPENSPEC_GATE_LOG"], "a") as log:
+            log.write(raw.strip() + "\n")
     antigravity = '"toolCall"' in raw
     try:
         event = json.loads(raw)
         cwd = event.get("cwd") or os.getcwd()
-        tool_input = event["toolCall"].get("args", {}) if antigravity else event.get("tool_input", {})
-        # No recognizable path: judge by the session's repo rather than let the edit through.
-        reason = block_reason(edited_paths(tool_input, cwd) or [cwd])
+        if antigravity:
+            tool, tool_input = event["toolCall"].get("name"), event["toolCall"].get("args", {})
+        else:
+            tool, tool_input = event.get("tool_name"), event.get("tool_input", {})
+        if tool in SHELL_TOOLS:
+            command = tool_input.get("command") or tool_input.get("CommandLine") or ""
+            if isinstance(command, list):
+                command = shlex.join(command)
+            reason = shell_block_reason(command, cwd)
+        else:
+            # No recognizable path: judge by the session's repo rather than let the edit through.
+            reason = edit_block_reason(edited_paths(tool_input, cwd) or [cwd])
     except Exception as e:
         reason = f"openspec-gate failed ({e!r}). Tell the user; they can relaunch the agent with OPENSPEC_GATE=off."
 

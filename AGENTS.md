@@ -19,9 +19,10 @@ projects and harnesses). It holds:
   feeds MCP tokens from the OS keyring to Claude Code and Codex, so tokens
   never sit in agent configs. OpenCode can't run a helper; it reads tokens
   from env vars set by an `opencode()` shell wrapper (terminal launches only).
-  `openspec-gate` is a pre-edit hook for Claude Code, Codex and Antigravity:
-  it blocks code edits while an OpenSpec change's planning artifacts are
-  uncommitted, so agents stop for human review after proposing.
+  `openspec-gate` is a pre-tool hook for Claude Code, Codex and Antigravity:
+  while an OpenSpec change's planning artifacts are uncommitted, it blocks
+  edits outside `openspec/` and limits shell commands to a read-only
+  allowlist, so agents stop for human review after proposing.
 
 ## tooling
 
