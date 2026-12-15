@@ -1,6 +1,6 @@
 ---
 name: refresh-rules
-ver: 1
+ver: 2
 description: Audit core rules, skills, or project rules against current official AI lab guidance (Anthropic, OpenAI, Google) and propose cited updates. Use only when the user invokes it or asks for it.
 disable-model-invocation: true
 ---
@@ -48,10 +48,11 @@ Merge into one tight brief (keeping Community pulse in a separate low-confidence
 - **Cross-provider available** (e.g. T3 `delegate_task` — check available providers once first): dispatch parallel reviewers across primary model families (Anthropic + OpenAI; add Google if helpful and distinct from the main agent).
 - **Not available:** fall back to native subagents or main-agent review.
 
-Pass each reviewer the distilled brief, the target file(s), the Surprises ladder, and these rules:
+Pass each reviewer the distilled brief, the target file(s), the rules loaded alongside them (for a skill: `$REPO/core/` files and the project's `AGENTS.md`/`CLAUDE.md` if any; for `core/`: overlays and skills that refine the same topic), the Surprises ladder, and these rules:
 - **Prune capability scaffolding, preserve user preferences:** target outdated model workarounds (defensive reminders, rigid step-by-step checklists, redundant formatting hacks, noisy triggers). Do **not** recommend deleting personal workflow conventions or hard safety rules (git rules, pinned deps, date/editor preferences, response format) just because models improved — only tighten wording if bloated.
 - Back every finding with quoted lines from the target and a source from the brief (tier, lab, date, URL) — or an explicit token/clarity rationale if pure tightening.
 - Treat **Community pulse** as corroboration or a flagged watch-out only — never cite it alone to add or remove a rule, and never let it override official lab guidance.
+- **Cross-check co-loaded rules:** flag conflicts (a literal model obeying both produces odd output), duplicates, and rules sitting in the wrong file. Findings may target those files too.
 - Classify each finding: `Remove` | `Tighten` | `Update` | `Move` (e.g. `core.md` ↔ tool overlay `claude.md`/`codex.md` or a skill).
 
 ## 4. Synthesize and propose
