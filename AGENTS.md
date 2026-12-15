@@ -60,6 +60,12 @@ Because of the symlinks, edits in `core/` apply immediately (Claude Code on
 the next session or `/compact`, OpenCode on the next request). Moving the
 clone breaks them, as does changing the absolute `@` path in `claude.md`.
 
+## editing skills and rules
+
+When adding or editing a skill or `core/` rule, check it against the other
+`core/` files and skills on the same topic. Flag conflicts (a literal model
+obeying both produces odd output) and duplicates.
+
 ## versioning
 
 No tags/semver: a new version is any pushed commit changing a skill folder.
