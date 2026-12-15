@@ -1,6 +1,6 @@
 ---
 name: sync-setup
-ver: 11
+ver: 12
 description: Syncs this machine's core rules wiring with the rules-of-engagement repo, updates all installed skills, and optionally installs the user's listed third-party skills and MCP servers and applies the secrets hardening. Use only when the user invokes /sync-setup.
 disable-model-invocation: true
 ---
@@ -53,10 +53,10 @@ Extra checks:
 
 - **Claude `@` import:** `core/claude.md` starts with an absolute `@<path>/core/core.md`. If that path doesn't exist on this machine (different home dir or clone location), Claude silently loses all core rules. Report it and ask how to fix it. Don't edit the repo file on your own, since other machines rely on that path.
 - **`openspec-gate` hook:** each installed tool needs one `PreToolUse` entry running it (`<gate>` = absolute path of `~/.local/bin/openspec-gate`). Add it next to existing hooks, leave the rest of the file untouched, and ask first:
-  - Claude Code, `~/.claude/settings.json`: `hooks.PreToolUse[]` gets `{"matcher": "Edit|Write|NotebookEdit", "hooks": [{"type": "command", "command": "<gate>"}]}`.
-  - Codex, `~/.codex/hooks.json`: the same shape under `{"hooks": {"PreToolUse": [...]}}`, with `"matcher": "apply_patch"`. Tell the user to trust it in `/hooks` (again after every change to the entry).
-  - Antigravity, `~/.gemini/config/hooks.json`: top-level `"openspec-gate": {"PreToolUse": [{"matcher": "write_file|edit_file", "hooks": [{"type": "command", "command": "<gate>", "timeout": 10}]}]}`.
-  - Test: in a scratch git repo with an uncommitted `openspec/changes/x/proposal.md`, piping `{"cwd": "<repo>", "tool_name": "Write", "tool_input": {"file_path": "<repo>/a.ts"}}` into `<gate>` must exit 2.
+  - Claude Code, `~/.claude/settings.json`: `hooks.PreToolUse[]` gets `{"matcher": "Edit|Write|NotebookEdit|Bash", "hooks": [{"type": "command", "command": "<gate>"}]}`.
+  - Codex, `~/.codex/hooks.json`: the same shape under `{"hooks": {"PreToolUse": [...]}}`, with `"matcher": "apply_patch|Bash"`. Tell the user to trust it in `/hooks` (again after every change to the entry).
+  - Antigravity, `~/.gemini/config/hooks.json`: top-level `"openspec-gate": {"PreToolUse": [{"matcher": "write_file|edit_file|run_command", "hooks": [{"type": "command", "command": "<gate>", "timeout": 10}]}]}`.
+  - Test: in a scratch git repo with an uncommitted `openspec/changes/x/proposal.md`, piping `{"cwd": "<repo>", "tool_name": "Write", "tool_input": {"file_path": "<repo>/a.ts"}}` into `<gate>` must exit 2, and so must `{"cwd": "<repo>", "tool_name": "Bash", "tool_input": {"command": "npm test"}}`.
 - **Codex `developer_instructions`:** if it differs from `core/codex.md`, show the diff and update just that key. Keep the rest of `config.toml` untouched, and use a TOML multi-line string (`"""…"""`).
 
 ## 3. Skills
