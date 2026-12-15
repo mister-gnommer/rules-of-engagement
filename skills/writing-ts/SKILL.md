@@ -1,6 +1,6 @@
 ---
 name: writing-ts
-ver: 5
+ver: 6
 description: TypeScript code style rules. Use whenever creating or editing TypeScript code (.ts, .tsx, .mts, .cts files).
 ---
 
@@ -12,25 +12,24 @@ Prefer language/runtime built-ins over hand-rolled equivalents (e.g. `for await`
 Write for the project's configured runtime and lib target. Don't hand-roll workarounds for features the target lacks — say so instead.
 
 ## Conditionals
-Always use braces `{}` for `if` statements, even single-line ones. Never write braceless `if`.
+Always use braces `{}` for `if` statements, even single-line ones.
 
 Split nested ternaries and conditions that mix `&&`, `||`, `??`, or `?:` into named checks or guard clauses. Preserve short-circuit behavior.
 
 ## Object.assign
-Avoid `Object.assign()`. If it truly cannot be avoided, add a comment explaining why it is safe.
+Avoid `Object.assign()`. If it can't be avoided, add a comment explaining why it is safe.
 
 ## Type Assertions
-Avoid type assertions (`as`, `!`, `<Type>`). If one is truly unavoidable, always add a comment explaining why it is safe.
+Avoid type assertions (`as`, `!`, `<Type>`). If one is unavoidable, add a comment explaining why it is safe.
 
 ## Return Types
 Always declare explicit return types on function and method signatures (e.g. `fn(): Promise<boolean>`). Inline callbacks (e.g. `.map(x => x.id)`) may omit them.
 
 ## JSDoc
-Document every function with JSDoc; only trivial one-liners may be skipped. The goal is not to restate types (TypeScript already has them) but to make the function's intent and behavior obvious to someone reading or calling it.
+Document every function with JSDoc; only trivial one-liners may be skipped. The reader checks the JSDoc against the body once, then relies on the JSDoc alone on later visits, so it must say what the function is for, not restate its types.
 
-- **Description**: one or two sentences. Go longer only when the function is genuinely tricky.
-- **`@param`**: name and a short description. Don't restate the TS type and don't describe object shapes.
-- **`@returns`**: same as params. Skip it when the name makes the result obvious (e.g. boolean `is…()`, `has…()`).
+- **Summary**: one or two sentences, starting with a verb phrase naming the function's main job as a caller sees it (what it returns, changes or renders). Secondary properties (accessibility, caching, error handling) go in a later sentence, only if a caller needs them. Go longer only when the function is genuinely tricky.
+- **`@param` / `@returns`**: only when they add something beyond the name and TS type; don't describe object shapes.
 - Don't use `@throws`, `@example` or other advanced tags.
 
 Example:
@@ -43,6 +42,8 @@ Example:
  */
 function normalizeSettings(settings: RawSettings): Settings {
 ```
+
+For a `SearchResults` component, write "Renders the search results list with sort controls.", not "Ensures filter controls have accessible labels."
 
 ### Backfilling docs
 Write JSDoc only for functions you add or edit. Don't document untouched functions on your own; if a file you're working in has undocumented functions, ask once per task whether to backfill them.

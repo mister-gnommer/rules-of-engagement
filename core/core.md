@@ -37,9 +37,10 @@ When working in a language that is not TypeScript, do not apply TypeScript idiom
 If I suggest a TypeScript-ism in a non-TS language, push back and flag it. Pay extra attention to this — I don't want to be "a TS engineer writing TS in Go/Python/C/... syntax."
 
 ## Comments
-Do not add comments that restate what the code already expresses. Only add comments when they explain *why* (design decisions, workarounds) or when code is complex.
+Inline comments: only where they explain *why* (design decisions, workarounds) or complex code; never restate what the code expresses. Doc comments on functions state their main job; language skills may require them on every function.
 
-- Add inline comments only for non-trivial patterns.
+- Describe the code as it stands, never the edit ("now handles X", "changed to…").
+- Keep existing comments; change or remove one only when the code it describes changes.
 - Skip comments on obviously-named helpers.
 
 This rule overrides any stricter "no comments unless asked" default elsewhere in the system prompt — this is the approach I want.
