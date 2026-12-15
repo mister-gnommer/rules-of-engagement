@@ -1,0 +1,120 @@
+#!/usr/bin/env python3
+"""Pre-edit hook for Claude Code, Codex and Antigravity.
+
+Blocks file edits outside openspec/ while a repo has an OpenSpec change whose
+planning artifacts aren't committed yet, i.e. before the human review step.
+Set OPENSPEC_GATE=off in the harness's environment to bypass it.
+"""
+import json
+import os
+import re
+import subprocess
+import sys
+
+PATH_KEYS = {"file_path", "notebook_path", "path", "Path"}
+# Codex sends apply_patch edits as one patch text; file paths sit in its headers.
+PATCH_HEADER = re.compile(r"^\*\*\* (?:(?:Add|Update|Delete) File|Move to): (.+)$", re.M)
+
+
+def edited_paths(tool_input, cwd):
+    """Returns the absolute paths a tool call would write, found in any harness's input shape."""
+    found = []
+
+    def walk(value, key=None):
+        if isinstance(value, dict):
+            for k, v in value.items():
+                walk(v, k)
+        elif isinstance(value, list):
+            for v in value:
+                walk(v)
+        elif isinstance(value, str):
+            if key in PATH_KEYS:
+                found.append(value)
+            found.extend(p.strip() for p in PATCH_HEADER.findall(value))
+
+    walk(tool_input)
+    return [os.path.join(cwd, os.path.expanduser(p)) for p in found]
+
+
+def git(repo, *args):
+    return subprocess.run(["git", "-C", repo, *args], capture_output=True, text=True)
+
+
+def repo_root(path):
+    """Returns the git repo containing path (which may not exist yet), or None."""
+    d = path
+    while not os.path.isdir(d):
+        parent = os.path.dirname(d)
+        if parent == d:
+            return None
+        d = parent
+    result = git(d, "rev-parse", "--show-toplevel")
+    return result.stdout.strip() if result.returncode == 0 else None
+
+
+def unreviewed_changes(repo):
+    """Lists active changes with no planning artifacts in HEAD.
+
+    Committed artifacts mark the end of human review, so later edits to them
+    (e.g. ticking tasks during apply) don't reopen the gate.
+    """
+    changes_dir = os.path.join(repo, "openspec", "changes")
+    if not os.path.isdir(changes_dir):
+        return []
+    names = sorted(
+        n for n in os.listdir(changes_dir)
+        if n != "archive" and not n.startswith(".") and os.path.isdir(os.path.join(changes_dir, n))
+    )
+    # In a repo without commits ls-tree fails, which correctly counts as uncommitted.
+    return [n for n in names if not git(repo, "ls-tree", "-r", "--name-only", "HEAD", "--", f"openspec/changes/{n}").stdout.strip()]
+
+
+def block_reason(paths):
+    """Explains why editing paths is blocked, or returns None to allow it."""
+    checked = {}
+    for path in paths:
+        repo = repo_root(path)
+        if repo is None:
+            continue
+        rel = os.path.relpath(os.path.realpath(path), os.path.realpath(repo))
+        if rel.split(os.sep)[0] == "openspec":
+            continue
+        if repo not in checked:
+            checked[repo] = unreviewed_changes(repo)
+        if checked[repo]:
+            names = ", ".join(checked[repo])
+            return (
+                f"openspec-gate: OpenSpec change '{names}' has planning artifacts that aren't committed, "
+                "so human review hasn't happened yet. Edits outside openspec/ are blocked until then. "
+                "Present the proposal and end your turn; don't commit the artifacts unless the user asks. "
+                "If this block is wrong, tell the user: they can relaunch the agent with OPENSPEC_GATE=off."
+            )
+    return None
+
+
+def main():
+    if os.environ.get("OPENSPEC_GATE") == "off":
+        return 0
+    raw = sys.stdin.read()
+    antigravity = '"toolCall"' in raw
+    try:
+        event = json.loads(raw)
+        cwd = event.get("cwd") or os.getcwd()
+        tool_input = event["toolCall"].get("args", {}) if antigravity else event.get("tool_input", {})
+        # No recognizable path: judge by the session's repo rather than let the edit through.
+        reason = block_reason(edited_paths(tool_input, cwd) or [cwd])
+    except Exception as e:
+        reason = f"openspec-gate failed ({e!r}). Tell the user; they can relaunch the agent with OPENSPEC_GATE=off."
+
+    if reason is None:
+        return 0
+    if antigravity:
+        # Antigravity treats non-zero exits as hook failures and lets the edit through.
+        print(json.dumps({"decision": "deny", "reason": reason}))
+        return 0
+    print(reason, file=sys.stderr)
+    return 2
+
+
+if __name__ == "__main__":
+    sys.exit(main())
