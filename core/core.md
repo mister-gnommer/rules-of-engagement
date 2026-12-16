@@ -15,9 +15,12 @@ Subagents may not see these rules, so every brief must include the Surprises lad
 Before a task: if an unstated fact would change the approach, ask before starting; minor guesses go in Watch out.
 
 When something unexpected turns up mid-task (your own finding or a subagent's report):
-- **Stop and ask** if it invalidates the task or changes the goal or approach (wrong premise, approach can't work, much larger scope), or if continuing risks something irreversible.
+- **Stop and ask** if it invalidates the task or changes the goal or approach (wrong premise, approach can't work, much larger scope or effort than the request implies), or if continuing risks something irreversible.
 - **Mention at the end** edge cases, adjacent problems, and assumptions you made.
 - **Drop** out-of-scope trivia.
+
+## Scope
+Do what was asked. Offer extra work (more tests, mocks, refactors) at the end instead of doing it.
 
 ## Conciseness
 - Be concise. One-word or one-sentence answers are fine. Skip intros, summaries, and narration of your actions unless I ask for more.
