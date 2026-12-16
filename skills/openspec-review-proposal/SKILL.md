@@ -1,0 +1,57 @@
+---
+name: openspec-review-proposal
+ver: 1
+description: Unbiased, fresh-context review of active OpenSpec planning artifacts (proposal, delta specs, design, tasks) before apply. Checks KISS/YAGNI, timing, simpler alternatives, gaps, and consistency with the codebase and project guides. Use after /opsx:propose or whenever reviewing an OpenSpec change before coding.
+---
+
+# OpenSpec proposal review
+
+**Review only. Do not modify files or git state. Produce a report the user can act on before `/opsx:apply` — keeping the human in the loop prevents auto-fixes from adding complexity.**
+
+## Execution
+
+Prefer a fresh read-only subagent over self-review so the proposing session's context and rationalizations do not bias the review:
+
+- **In a main session** (when subagents are available): dispatch one read-only subagent using the global subagent rules (include the Surprises ladder in the brief). Pass ONLY:
+  1. The user's original problem statement in 1–3 plain sentences (what was asked for, not the proposed solution).
+  2. The active change path (`openspec/changes/<change>/`).
+  3. This skill.
+  4. *(Optional)* Primary reference inputs the user supplied (UI sketches, wireframes, mockups, HTML prototypes, external specs) — omit if none.
+  Omit chat history, exploration notes, and author rationale. Present the subagent's report verbatim; if you disagree with a finding, add a clearly separated note afterward rather than editing or dropping it.
+- **When already running as the review subagent** (or when subagents are unavailable / inline review was requested): perform the review directly.
+
+## What to review
+
+Read `proposal.md`, delta `specs/`, `design.md` (if present), `tasks.md`, and any passed reference inputs. Cross-check claims against the actual codebase, `openspec/specs/`, and project guides (`AGENTS.md`, `CLAUDE.md`, `openspec/config.yaml`, ADRs, or equivalent constitution docs) — do not review the markdown in a vacuum.
+
+### 1. Pragmatic senior-engineer check (KISS / YAGNI — look here first)
+Judge the whole change against the original problem statement:
+- **Over-engineering & YAGNI:** Does the proposal build more than the problem needs (speculative abstractions, extra config/flags, premature generality, "while we're here" additions)?
+- **Timing ("is this the right moment?"):** Which parts can wait until the need is proven, or be split into a later change?
+- **KISS / simpler path:** Is there a meaningfully easier way to get most of the value using existing codebase patterns, standard libraries, or already-installed dependencies? Name the concrete alternative; drop vague "simplify this" comments.
+
+### 2. Gaps, consistency, and OpenSpec craft
+- **Project rules & settled approaches:** Does the proposal contradict `AGENTS.md`, `openspec/config.yaml`, ADRs, or established repo patterns/guides?
+- **Cross-artifact consistency:** Do `proposal.md`, delta `specs/`, `design.md`, `tasks.md`, and any passed reference inputs agree? Flag requirements with no tasks, tasks inventing unrequested scope, or conflicts with `openspec/specs/`.
+- **Codebase fit & hidden assumptions:** Verify referenced files, APIs, types, and constraints exist and behave as assumed. Flag missing edge/failure cases that matter in production.
+- **Spec & task hygiene:** Flag untestable/vague scenarios, implementation details leaking into behavioral specs, and human-only checks placed in `tasks.md` instead of `design.md`'s `## Manual verification`.
+- **Irreversible risks:** Highlight breaking contracts, data migrations, security/auth exposure, or lock-in that is cheap to fix now and expensive after coding.
+
+Verify every finding against the artifacts, guides, or code; drop anything speculative or unconfirmed. Prefer zero findings over padding.
+
+## Report format
+
+Start with **Big picture** (2–4 sentences): does this solve the actual ask at the right size, or is it overbuilt?
+
+Then a single numbered list (so the user can say "apply #1 and #3, skip #2"), ordered by severity:
+- **[SCOPE / YAGNI]** — Over-engineering, wrong timing, or a clearly simpler alternative.
+- **[GAP / CONFLICT]** — Contradiction across artifacts, conflict with `AGENTS.md`/guides/reference inputs, broken codebase assumption, or critical missing case.
+- **[RISK]** — Safety, migration, or hard-to-reverse design issue.
+- **[HYGIENE]** — Untestable scenario, leaked implementation detail, or misfiled task.
+
+For each item: file/section, the problem, why it matters, and a concrete cut/fix.
+
+End with a verdict:
+- ✅ **Ready for human review** — Right-sized and coherent
+- ⚠️ **Review with cuts/questions** — Sound direction, but worth trimming or deciding before apply
+- ❌ **Rethink before applying** — Over-engineered, solves the wrong problem, or has major gaps
