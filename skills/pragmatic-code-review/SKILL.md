@@ -1,6 +1,6 @@
 ---
 name: pragmatic-code-review
-ver: 3
+ver: 4
 description: Pragmatic, business-focused, read-only code review — safety-strict, style-lenient. Use when the user asks for a review of code they just wrote or changed. Produces a numbered findings list ending in a merge verdict; does not edit files.
 ---
 
@@ -12,7 +12,7 @@ description: Pragmatic, business-focused, read-only code review — safety-stric
 
 Prefer a fresh read-only subagent over self-review so the author's context and rationalizations do not bias the review:
 
-- **When invoked in a main session** (and subagents are available): dispatch a read-only review subagent following your environment's subagent rules. Pass only the review target (diff, commits, or files), relevant spec/rule pointers, this skill, and any companion skills the user requested — omit coding-session history and author rationale. Present the subagent's report verbatim; if you disagree with a finding, add a clearly separated note rather than silently dropping or editing it.
+- **When invoked in a main session** (and subagents are available): dispatch a read-only review subagent following your environment's subagent rules. Pass only the review target (diff, commits, or files), relevant spec/rule pointers, this skill, `writing-tests` when the diff touches tests, and any companion skills the user requested — omit coding-session history and author rationale. Present the subagent's report verbatim; if you disagree with a finding, add a clearly separated note rather than silently dropping or editing it.
 - **When already running as a review subagent**, when subagents are unavailable, or when the user asks for an inline review: perform the review directly.
 
 ---
@@ -44,6 +44,10 @@ When the diff or unstaged changes include files under `openspec/`, treat them as
 - Read `openspec/changes/*/proposal.md` for the motivation behind the change.
 - **Do not review, critique, or include findings about the OpenSpec artifacts themselves** — the user has already reviewed those. Only use them as context to inform the code review.
 
+### Tests
+
+When the diff adds or modifies tests, check them against the `writing-tests` skill (flag violations as **[SUGGESTION]**, or **[MINOR]** for minor readability nits).
+
 ### Generic heuristics
 
 Generic questions to keep in mind while reading. These catch whole classes of problems without listing cases, and apply to any language or stack:
@@ -57,7 +61,7 @@ Severity: reinvention is **[SUGGESTION]** by default, escalating to **[BUG]** on
 
 ### Style-level issues ([MINOR] ceiling)
 
-Demoted, not ignored — cap these at **[MINOR]** and never let them affect the verdict: minor naming preferences (unless truly confusing), formatting a linter should catch (note once that a linter could be configured if none exists), slight architectural imperfections that don't affect outcomes, speculative extensibility, tests for trivial code, and refactors that add complexity without clear benefit.
+Demoted, not ignored — cap these at **[MINOR]** and never let them affect the verdict: minor naming preferences (unless truly confusing), formatting a linter should catch (note once that a linter could be configured if none exists), slight architectural imperfections that don't affect outcomes, speculative extensibility, missing tests for trivial code, and refactors that add complexity without clear benefit.
 
 ---
 
