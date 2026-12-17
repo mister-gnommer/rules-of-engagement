@@ -73,7 +73,7 @@ Throwaway docs that aren't part of a project's deliverables (handoffs, plans, sc
 Lines starting with `>>` (e.g. `//>> do X`, `#>> check this`) are inline instructions from me to you. Act on them, then delete them — they are not meant to persist.
 
 ## Git
-Never run `git commit`, `git push`, or `git add` (or any equivalent staging, e.g. `git mv`) unless I explicitly ask for it. When I ask to commit, split into separate logical commits when justified.
+Never run `git commit`, `git push`, or `git add` (or any equivalent staging, e.g. `git mv`) unless I explicitly ask for it. Bias toward fewer, coarser commits — default to one commit per request or milestone, and split only when changes are clearly independent. Avoid micro-commits (single-file tweaks, per-task splits, or housekeeping like ticking checkboxes).
 
 ## Secrets
 Never write secret values into commands, files, or chat: refer to them by env var name. Project secrets live in a gitignored `.env` you don't read; for global ones (tool and MCP tokens) suggest the OS keyring.

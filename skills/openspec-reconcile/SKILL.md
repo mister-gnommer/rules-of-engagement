@@ -1,6 +1,6 @@
 ---
 name: openspec-reconcile
-ver: 2
+ver: 3
 description: Keep active OpenSpec change artifacts aligned with code when applying PR comments, review feedback, or post-apply changes. Use whenever addressing review comments or modifying code in a repo with an active change under openspec/changes/ (excluding archive/).
 ---
 
@@ -34,4 +34,4 @@ Never edit `openspec/specs/` directly — main specs only update via OpenSpec sy
 - Verify code and active change artifacts match (use the project's OpenSpec verify workflow if available; otherwise cross-check against `proposal.md`, delta `specs/`, `design.md`, and `tasks.md`).
 - **Keep classification internal:** do not show category labels or a triage table unless asked.
 - Report plainly what changed, plus any pushbacks or deferred out-of-scope items. Briefly flag only when an existing spec requirement or design decision was reversed, so the user can catch unintentional reversals.
-- When resolving PR review comments, commit and push the fixes. Don't post PR replies unless asked; otherwise don't stage, commit or push unless asked.
+- When resolving PR review comments, bundle the round's fixes into one commit and push. Don't post PR replies unless asked; otherwise don't stage, commit or push unless asked.
