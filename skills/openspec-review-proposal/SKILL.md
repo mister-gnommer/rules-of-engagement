@@ -1,6 +1,6 @@
 ---
 name: openspec-review-proposal
-ver: 1
+ver: 2
 description: Unbiased, fresh-context review of active OpenSpec planning artifacts (proposal, delta specs, design, tasks) before apply. Checks KISS/YAGNI, timing, simpler alternatives, gaps, and consistency with the codebase and project guides. Use after /opsx:propose or whenever reviewing an OpenSpec change before coding.
 ---
 
@@ -34,7 +34,7 @@ Judge the whole change against the original problem statement:
 - **Project rules & settled approaches:** Does the proposal contradict `AGENTS.md`, `openspec/config.yaml`, ADRs, or established repo patterns/guides?
 - **Cross-artifact consistency:** Do `proposal.md`, delta `specs/`, `design.md`, `tasks.md`, and any passed reference inputs agree? Flag requirements with no tasks, tasks inventing unrequested scope, or conflicts with `openspec/specs/`.
 - **Codebase fit & hidden assumptions:** Verify referenced files, APIs, types, and constraints exist and behave as assumed. Flag missing edge/failure cases that matter in production.
-- **Spec & task hygiene:** Flag untestable/vague scenarios, implementation details leaking into behavioral specs, and human-only checks placed in `tasks.md` instead of `design.md`'s `## Manual verification`.
+- **Spec & task hygiene:** Flag untestable/vague scenarios, implementation details leaking into behavioral specs, human-only checks placed in `tasks.md`, and padded manual verification items that can be automated or omitted.
 - **Irreversible risks:** Highlight breaking contracts, data migrations, security/auth exposure, or lock-in that is cheap to fix now and expensive after coding.
 
 Verify every finding against the artifacts, guides, or code; drop anything speculative or unconfirmed. Prefer zero findings over padding.
