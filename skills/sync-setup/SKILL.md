@@ -1,6 +1,6 @@
 ---
 name: sync-setup
-ver: 12
+ver: 13
 description: Syncs this machine's core rules wiring with the rules-of-engagement repo, updates all installed skills, and optionally installs the user's listed third-party skills and MCP servers and applies the secrets hardening. Use only when the user invokes /sync-setup.
 disable-model-invocation: true
 ---
@@ -56,7 +56,7 @@ Extra checks:
   - Claude Code, `~/.claude/settings.json`: `hooks.PreToolUse[]` gets `{"matcher": "Edit|Write|NotebookEdit|Bash", "hooks": [{"type": "command", "command": "<gate>"}]}`.
   - Codex, `~/.codex/hooks.json`: the same shape under `{"hooks": {"PreToolUse": [...]}}`, with `"matcher": "apply_patch|Bash"`. Tell the user to trust it in `/hooks` (again after every change to the entry).
   - Antigravity, `~/.gemini/config/hooks.json`: top-level `"openspec-gate": {"PreToolUse": [{"matcher": "write_file|edit_file|run_command", "hooks": [{"type": "command", "command": "<gate>", "timeout": 10}]}]}`.
-  - Test: in a scratch git repo with an uncommitted `openspec/changes/x/proposal.md`, piping `{"cwd": "<repo>", "tool_name": "Write", "tool_input": {"file_path": "<repo>/a.ts"}}` into `<gate>` must exit 2, and so must `{"cwd": "<repo>", "tool_name": "Bash", "tool_input": {"command": "npm test"}}`.
+  - Test: in a scratch git repo with an uncommitted `openspec/changes/x/proposal.md`, piping `{"cwd": "<repo>", "tool_name": "Write", "tool_input": {"file_path": "<repo>/a.ts"}}` into `<gate>` must exit 2, and so must `{"cwd": "<repo>", "tool_name": "Bash", "tool_input": {"command": "npm test"}}`; the same with `"command": "npm view typescript version"` must exit 0.
 - **Codex `developer_instructions`:** if it differs from `core/codex.md`, show the diff and update just that key. Keep the rest of `config.toml` untouched, and use a TOML multi-line string (`"""…"""`).
 
 ## 3. Skills

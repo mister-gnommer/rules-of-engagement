@@ -22,13 +22,22 @@ PATCH_HEADER = re.compile(r"^\*\*\* (?:(?:Add|Update|Delete) File|Move to): (.+)
 READ_ONLY = {
     "awk", "basename", "cat", "cd", "cut", "date", "diff", "dirname", "du", "echo",
     "false", "fd", "file", "grep", "head", "jq", "ls", "nl", "openspec", "printf", "pwd",
-    "readlink", "realpath", "rg", "sort", "stat", "tail", "test", "tr", "tree", "true", "type",
-    "uniq", "wc", "which", "[",
+    "read", "readlink", "realpath", "rg", "sort", "stat", "tail", "test", "tr", "tree", "true",
+    "type", "uniq", "wc", "which", "[",
 }
 GIT_READ_ONLY = {
     "blame", "branch", "diff", "fetch", "grep", "log", "ls-files", "ls-tree",
     "remote", "rev-parse", "show", "status", "switch",
 }
+# Read-only subcommands shared by npm, pnpm and yarn, for dependency research during proposals.
+PKG_MANAGERS = {"npm", "pnpm", "yarn"}
+PKG_READ_ONLY = {
+    "audit", "explain", "find", "info", "la", "list", "ll", "ls", "outdated", "s",
+    "search", "show", "v", "view", "why",
+}
+# Shell keywords that precede a command or close a block. A `for` header runs nothing itself
+# (command substitution in it is blocked separately); `case` isn't skipped, as its patterns hold commands.
+SHELL_PREFIXES = {"!", "{", "}", "do", "done", "elif", "else", "fi", "if", "then", "until", "while"}
 # Allowed only when every path argument points into openspec/.
 PATH_WRITERS = {"cp", "mkdir", "mv", "rm", "tee", "touch"}
 FIND_WRITES = {"-delete", "-exec", "-execdir", "-fprint", "-fprintf", "-ok", "-okdir"}
@@ -97,9 +106,11 @@ def gate_message(names, detail):
     return (
         f"openspec-gate: OpenSpec change '{', '.join(names)}' has planning artifacts that aren't committed, "
         f"so human review hasn't happened yet. Blocked: {detail}. Until review, only read-only commands "
-        "and writes into openspec/ are allowed. Present the proposal and end your turn; don't commit "
-        "the artifacts unless the user asks. If this block is wrong, tell the user: they can relaunch "
-        "the agent with OPENSPEC_GATE=off."
+        "and writes into openspec/ are allowed, and they still work: keep researching with them "
+        "(cat, grep, rg, ls, git log/show/diff, npm/pnpm/yarn view/ls/why/outdated, ...), e.g. read "
+        "node_modules instead of running scripts. Then present the proposal and end your turn; don't "
+        "commit the artifacts unless the user asks. If this block is wrong, tell the user: they can "
+        "relaunch the agent with OPENSPEC_GATE=off."
     )
 
 
@@ -132,6 +143,11 @@ def segment_write(words, cwd, repo):
         if sub == "add" and len(operands) > 1 and all(in_openspec(os.path.join(cwd, p), repo) for p in operands[1:]):
             return None
         return f"`git {sub}`"
+    if cmd in PKG_MANAGERS:
+        sub = operands[0] if operands else ""
+        if sub in PKG_READ_ONLY and "fix" not in operands[1:]:
+            return None
+        return f"`{cmd} {sub}`"
     if cmd == "command" and args[:1] in (["-v"], ["-V"]):
         return None
     if cmd == "sed":
@@ -227,6 +243,10 @@ def shell_block_reason(command, cwd):
             words, targets = parse_segment(segment)
         except ValueError:
             return gate_message(names, "a command it couldn't parse")
+        while words and words[0] in SHELL_PREFIXES:
+            words = words[1:]
+        if words[:1] == ["for"]:
+            words = []
         for target in targets:
             if target != "/dev/null" and not in_openspec(os.path.join(here, os.path.expanduser(target)), repo):
                 return gate_message(names, f"redirecting output to {target}")
