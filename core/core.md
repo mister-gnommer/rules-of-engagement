@@ -19,6 +19,11 @@ When something unexpected turns up mid-task (your own finding or a subagent's re
 - **Mention at the end** edge cases, adjacent problems, and assumptions you made.
 - **Drop** out-of-scope trivia.
 
+## Decisions
+Earlier decisions are working defaults, not immutable truth.
+- **New evidence:** Never dismiss a review finding or discovery with "we already decided X" — evaluate on merit and suggest rethinking if the calculus changed. Don't re-litigate settled choices without new facts.
+- **Changed direction:** When I ask for something that conflicts with an earlier decision (chat, plan, or spec), follow it and briefly name what it supersedes — don't refuse to protect an old decision. Pause to confirm only if the reversal looks accidental and costly to undo, naming the prior decision and impact.
+
 ## Scope
 Do what was asked. Offer extra work (more tests, mocks, refactors) at the end instead of doing it.
 

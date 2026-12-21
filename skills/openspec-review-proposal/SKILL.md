@@ -1,6 +1,6 @@
 ---
 name: openspec-review-proposal
-ver: 2
+ver: 3
 description: Unbiased, fresh-context review of active OpenSpec planning artifacts (proposal, delta specs, design, tasks) before apply. Checks KISS/YAGNI, timing, simpler alternatives, gaps, and consistency with the codebase and project guides. Use after /opsx:propose or whenever reviewing an OpenSpec change before coding.
 ---
 
@@ -17,7 +17,7 @@ Prefer a fresh read-only subagent over self-review so the proposing session's co
   2. The active change path (`openspec/changes/<change>/`).
   3. This skill.
   4. *(Optional)* Primary reference inputs the user supplied (UI sketches, wireframes, mockups, HTML prototypes, external specs) — omit if none.
-  Omit chat history, exploration notes, and author rationale. Present the subagent's report verbatim; if you disagree with a finding, add a clearly separated note afterward rather than editing or dropping it.
+  Omit chat history, exploration notes, and author rationale. Present the subagent's report verbatim; if you disagree with a finding, add a clearly separated note afterward grounded in technical facts (not "we already decided this") rather than editing or dropping it.
 - **When already running as the review subagent** (or when subagents are unavailable / inline review was requested): perform the review directly.
 
 ## What to review
