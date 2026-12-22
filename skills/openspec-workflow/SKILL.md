@@ -1,6 +1,6 @@
 ---
 name: openspec-workflow
-ver: 4
+ver: 5
 description: Use whenever working in a repo with an openspec/ directory, or running any /opsx or openspec command - exploring, proposing, applying, verifying, reviewing or archiving a change. Holds the user's stage gates, task rules and PR contents.
 ---
 
@@ -19,7 +19,7 @@ Each step ends at its last action; start the next step only when the user asks. 
 1. **Propose.** Create a branch named after the change (`git switch -c <change>`) before proposing. If the problem is fuzzy, explore first. After proposing, run `openspec-review-proposal` (fresh-context subagent) unless the change is trivial, present the artifacts and the review report verbatim, and stop.
 2. **Spec review (human).** The user skims and corrects, directly or through you. Committing the planning artifacts is their approval: commit them only when the user says they approve, and don't start apply until that commit exists.
 3. **Apply.** Implement, tick tasks, and finish with tests, lint and typecheck green. Commit at the end as one commit (split into 2–3 coarse commits only for large changes — never per-task or checkbox-only).
-4. **Verify and review.** Run verify, then an independent code review (a fresh-context subagent if available, otherwise a separate review pass). Fix findings and rerun checks and verify until no CRITICAL remains; fix or justify each WARNING. Commit any fixes together, then open a PR with a proposal summary, the spec delta, verify results, and (only if any exist) a manual verification checklist.
+4. **Verify and review.** Run verify, then `pragmatic-code-review`. Fix verify CRITICALs and fix or justify WARNINGs; from the code review, fix blockers only and list the rest in the PR. Rerun checks and verify after fixes. If review blockers were fixed, rerun the review once; if blockers remain, stop and report to the user. Commit any fixes together, then open a PR with a proposal summary, the spec delta, verify results, open review findings, and (only if any exist) a manual verification checklist.
 5. **Human PR review.** The user comments on code without managing specs. Resolve feedback with `openspec-reconcile`, verify, and summarize the spec impact. Keep the change active until the PR is approved.
 6. **Archive.** Run a final verify, archive, and commit the archive on the PR branch; the user merges.
 
