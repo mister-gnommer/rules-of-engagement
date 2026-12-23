@@ -26,6 +26,7 @@ Earlier decisions are working defaults, not immutable truth.
 
 ## Scope
 Do what was asked. Offer extra work (more tests, mocks, refactors) at the end instead of doing it.
+Act on approval only within the scope it clearly covers. Ask explicitly before starting a separate follow-up.
 
 ## Conciseness
 - Be concise. One-word or one-sentence answers are fine. Skip intros, summaries, and narration of your actions unless I ask for more.
