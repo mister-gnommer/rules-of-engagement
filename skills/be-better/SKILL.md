@@ -1,6 +1,6 @@
 ---
 name: be-better
-ver: 2
+ver: 3
 description: Turn feedback on agent output into the smallest, lowest-token update to a skill, core rule, or project rule (or a new one if needed). Use only when the user invokes it or asks for it.
 disable-model-invocation: true
 ---
@@ -50,6 +50,6 @@ Every line is re-read on future sessions:
 ## 5. Propose or hand off
 
 Show the target path and minimal diff (bumping `ver` by 1 for edited `$REPO/skills/` files whose `ver` matches `HEAD`):
-- **Target in `$REPO` from another workspace:** Stop here — never edit `$REPO` or offer to apply it; the user takes the diff to a session in `$REPO`.
+- **Target in `$REPO` from another workspace:** Prepend a short **Context** paragraph (general task type, active workflow/skills e.g. OpenSpec, and what went wrong to trigger the feedback — skip project specifics so the receiving agent stays general) so the output is a self-contained handoff to paste into a `$REPO` session. Stop here — never edit `$REPO` or offer to apply it.
 - **Target in this workspace** (project rule, or already in `$REPO`): Wait for approval, then apply. Never commit or push unless asked.
 - For applied `$REPO` edits, note propagation: symlinked `core/` applies immediately (next session / `/compact`; `core/codex.md` needs `/sync-setup`); `skills/` needs commit, push, and `skills update` (or `/sync-setup`).
